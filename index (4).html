@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Consertar computadores. Abra por dentro!</title>
+<meta name="claude:search" content="Diagrama interativo de um notebook Dell aberto, em português. Ao tocar em cada peça, a pessoa vê onde ela fica, para que serve, como se encaixa e um link para fotos reais.">
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;--bg:#eef2f5;--fg:#17232e;--card:#fff;--linha:#c9d2da;--luz:#ffb627;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#10181f;--fg:#e6edf2;--card:#1a2630;--linha:#46535e}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#10181f;--fg:#e6edf2;--card:#1a2630;--linha:#46535e}
+*,*:before,*:after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 'Nunito Sans',system-ui,sans-serif}
+main{max-width:1180px;margin:auto;padding:32px 16px}
+h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.15;margin:0 0 16px}
+section,aside,.desenho{background:var(--card);border-radius:20px;padding:20px;box-shadow:0 12px 40px #0002;min-width:0}
+section{margin-top:20px}
+input,textarea{display:block;width:100%;font:inherit;padding:10px;border-radius:12px;background:var(--bg);color:var(--fg)}
+button{font:inherit;font-weight:700;padding:7px 15px;border-radius:99px;border:2px solid var(--linha);background:var(--card);color:inherit;cursor:pointer;margin:8px 6px 0 0}
+button[aria-pressed=true]{background:var(--luz);border-color:var(--luz);color:#17232e}
+a{color:inherit;display:block;font-weight:700}
+.grade{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:20px;align-items:start;margin-top:20px}
+.desenho{position:sticky;top:calc(env(safe-area-inset-top,0px) + 12px);padding:12px}
+svg{width:100%;height:auto;display:block}
+.p{cursor:pointer}
+.p>rect{stroke:#aeb6bd;stroke-width:2}
+.p.on>rect{stroke:var(--luz);stroke-width:7}
+.p text{fill:#fff;font-size:14px;font-weight:700;text-anchor:middle;paint-order:stroke;stroke:#000;stroke-width:4px}
+#precos{border:2px solid var(--luz);border-radius:12px;padding:12px}
+body.inicio main>*:not(h1):not(#busca),body.inicio #home,body.pesquisa .so-pc{display:none!important}
+body.inicio main{max-width:620px;padding-top:12vh}
+body:not(.inicio) #exemplo{display:none}
+@media(max-width:780px){.grade{grid-template-columns:minmax(0,1fr)}.desenho{position:static}}
+</style>
+</head>
+<body class="inicio">
+<main>
+<h1>Consertar computadores. Abra por dentro!</h1>
+<section id="busca"><label for="modelo">Qual computador você quer abrir? Digite a marca ou o modelo.</label>
+<input id="modelo" maxlength="80" placeholder="Ex.: Lenovo IdeaPad 3 15ITL6">
+<button id="abrir">Abrir por dentro</button><button id="exemplo">Ver o exemplo Dell</button><button id="home">Voltar ao início</button></section>
+<h2 id="titulo"></h2><p id="status" role="status"></p><div id="fontes"></div>
+<nav id="chips" class="so-pc" aria-label="Escolher peça"></nav>
+<div class="grade so-pc">
+<div class="desenho"><svg id="mapa" viewBox="0 -40 700 580" role="group" aria-label="Interior do computador"></svg></div>
+<aside aria-live="polite"><h2 id="nome"></h2>
+<p><b>Para que serve:</b> <span id="serve"></span></p>
+<p><b>Onde fica e como encaixa:</b> <span id="encaixe"></span></p>
+<b>Como consertar e encaixar:</b><ol id="passos"></ol>
+<div id="precos"></div>
+<a id="foto" target="_blank" rel="noopener">Ver fotos reais desta peça</a>
+<button id="ant">Peça anterior</button><button id="prox">Próxima peça</button></aside></div>
+<section class="so-pc"><h2>Antes de abrir</h2><p>Desligue, tire da tomada e desconecte a bateria antes de mexer nas peças. Monte na ordem inversa da desmontagem e deixe a bateria e a tampa por último. O desenho é aproximado: confira o manual de serviço do seu modelo. Bateria estufada ou líquido derramado: procure um técnico.</p></section>
+<section id="ia" hidden><h2>Assistente de problemas</h2><p>Resposta gerada por IA, que pode errar.</p>
+<div id="conversa" aria-live="polite" style="white-space:pre-wrap"></div>
+<label for="q">Seu problema</label><textarea id="q" rows="3" maxlength="1500"></textarea><button id="enviar">Perguntar</button></section>
+</main>
+<script>
+const P=[
+["Bateria","Bateria",245,350,310,125,"Alimenta o notebook fora da tomada.","Fica na parte da frente. É presa por parafusos e ligada à placa-mãe por um conector. É a primeira a ser desconectada."],
+["Placa-mãe","Placa-mãe",250,45,170,45,"Liga todas as peças e permite que troquem dados. É a área verde do desenho.","Ocupa a parte de trás e é parafusada na carcaça. As outras peças se conectam a ela."],
+["Processador (CPU)","CPU",260,110,95,85,"Executa as instruções dos programas.","Em quase todo notebook vem soldado na placa-mãe, então não se troca separadamente. Fica sob o dissipador de calor."],
+["Cooler e dissipador","Cooler",45,45,180,160,"Tiram o calor do processador para ele não superaquecer.","Um tubo de cobre vai da CPU até a ventoinha. O conjunto é parafusado, com pasta térmica sobre o chip."],
+["Memória RAM","RAM",440,65,200,90,"Guarda o que está em uso enquanto o notebook está ligado.","O módulo entra inclinado no slot, com o chanfro alinhado, e é abaixado até as travas clicarem. Em alguns modelos é soldada."],
+["SSD (armazenamento)","SSD M.2",440,180,200,50,"Guarda o Windows, os programas e os arquivos.","Entra inclinado no slot M.2, é abaixado e preso por um parafuso na ponta."],
+["Placa Wi-Fi","Wi-Fi",370,110,55,85,"Faz a conexão sem fio e o Bluetooth.","Encaixa num slot M.2 pequeno, com um parafuso. Dois fios finos de antena se prendem nela."],
+["Alto-falante direito","Som",25,370,105,90,"Reproduz o áudio do lado direito.","Fica num canto da frente, apoiado em pinos da carcaça, com um fio até a placa."],
+["Alto-falante esquerdo","Som",570,370,105,90,"Reproduz o áudio do lado esquerdo.","Espelhado no outro canto. O fio costuma passar por guias na carcaça."],
+["Placa de entrada e saída (I/O)","Placa I/O",555,250,115,60,"Reúne parte das portas do notebook.","É uma placa pequena presa por 3 parafusos e ligada à placa-mãe por um cabo flat."],
+["HD de 2,5 polegadas (opcional)","HD",135,350,100,125,"Armazenamento extra, presente só em algumas configurações.","Fica num suporte parafusado e liga-se à placa-mãe por um cabo flat. Versões com bateria de 4 células não têm esse espaço."],
+["Portas (USB, HDMI, energia)","Portas",25,215,100,55,"Conectam carregador, pendrive, monitor e outros acessórios.","Ficam nas bordas laterais. Algumas são soldadas na placa-mãe e outras ficam em plaquinhas ligadas por cabo."]
+];
+const rev="Encaixe na posição e refaça os passos na ordem inversa.",
+som=["Sem som de um lado, teste antes com fone e reinstale o driver de áudio.","Solte o cabo da placa e das guias, anotando o caminho.","Levante o alto-falante sem puxar pelo fio e troque o par.",rev],
+PS={
+"Bateria":["Se não carrega, teste o carregador. Se estiver estufada, não aperte nem fure: leve a uma assistência.","Desconecte o cabo da placa-mãe.","Retire os parafusos (3 na de 3 células) e levante a bateria.","Para instalar, alinhe os furos, parafuse e conecte o cabo."],
+"Placa-mãe":["Defeito aqui pede diagnóstico de um técnico.","Retire bateria, RAM, SSD, Wi-Fi e ventoinha e fotografe os cabos.","Desconecte os cabos, solte os 4 parafusos e levante com cuidado.",rev],
+"CPU":["É soldada: não tente retirar.","Se o notebook esquenta, limpe a ventoinha e revise a pasta térmica.","Se o defeito for no chip, leve a um técnico."],
+"Cooler":["Barulho ou calor: limpe a poeira, segurando as pás paradas.","Ventoinha: desconecte o cabo, solte os 2 parafusos e retire.","Dissipador: solte os 4 parafusos na ordem inversa da numeração impressa.","Limpe o chip, aplique pasta térmica nova e aperte na ordem numerada."],
+"RAM":["Se não liga ou trava, teste um módulo de cada vez.","Afaste as travas laterais até o módulo levantar e puxe.","Alinhe o chanfro, insira inclinado e abaixe até clicar."],
+"SSD M.2":["Se sumir, veja se aparece na BIOS (F2 ao ligar). Faça backup se ainda funcionar.","Solte o parafuso e puxe o SSD inclinado.","Insira o novo pelo chanfro, abaixe, parafuse e instale o sistema."],
+"Wi-Fi":["Antes de abrir, reinstale o driver.","Solte o parafuso e o suporte e desencaixe os dois fios de antena.","Puxe a placa do slot.","Encaixe a nova, ligue os fios pelas cores indicadas e parafuse."],
+"Som":som,
+"Placa I/O":["Se as portas dela falham, atualize os drivers primeiro.","Solte o cabo flat levantando a trava.","Retire os 3 parafusos e a placa.",rev],
+"HD":["Ruídos ou lentidão: faça backup imediatamente.","Desconecte o cabo flat e solte os 4 parafusos do suporte.","Passe o suporte e o cabo para o HD novo.",rev],
+"Portas":["Teste outro cabo ou acessório.","Limpe sujeira com o notebook desligado, sem usar metal.","Porta solta ou quebrada exige troca da placa ou solda por um técnico."]};
+
+const $=i=>document.getElementById(i),S="http://www.w3.org/2000/svg",c=document.body.classList;
+const tipos={"Bateria":"bateria","Placa-mãe":"placa","CPU":"cpu","Cooler":"ventoinha","RAM":"ram","SSD M.2":"ssd","Wi-Fi":"wifi","Som":"som","Placa I/O":"io","HD":"hd","Portas":"portas"};
+const dell={titulo:"Dell Inspiron 15 3520",pecas:P.map(p=>{const t=tipos[p[1]],b=t==="placa";return{tipo:t,nome:p[0],x:b?25:p[2],y:b?30:p[3],w:b?650:p[4],h:b?215:p[5],serve:p[6],encaixe:p[7],passos:PS[p[1]]}})};
+const cores={placa:"#14543f",cpu:"#59626b",bateria:"#15181b",ventoinha:"#3a424a",dissipador:"#8a5a34",ram:"#1d5c3a",ssd:"#1c3f63",wifi:"#59626b",som:"#0d0e10",hd:"#7a828a",io:"#1f6b52"};
+let pc=dell,atual=0,pedido=0;
+const el=(t,a,pai)=>{const e=document.createElementNS(S,t);for(const k in a)e.setAttribute(k,a[k]);pai.appendChild(e);return e};
+const link=(pai,url,txt)=>{const a=document.createElement("a");a.href=url;a.target="_blank";a.rel="noopener";a.textContent=txt;pai.appendChild(a)};
+const busca=q=>"https://www.google.com/search?q="+encodeURIComponent(q);
+function ver(i){
+ atual=(i+pc.pecas.length)%pc.pecas.length;const p=pc.pecas[atual],termo=p.nome+" "+pc.titulo;
+ $("nome").textContent=p.nome;$("serve").textContent=p.serve;$("encaixe").textContent=p.encaixe;
+ $("passos").textContent="";(p.passos||[]).forEach(t=>{const li=document.createElement("li");li.textContent=t;$("passos").appendChild(li)});
+ const pr=$("precos"),q=encodeURIComponent(termo);pr.textContent="Comprar esta peça (ordene pelo menor preço e confira a compatibilidade):";
+ if(p.tipo==="cpu")pr.textContent="Em notebooks, o processador costuma ser soldado e não se troca separadamente.";
+ else{link(pr,"https://www.google.com/search?tbm=shop&q="+q,"Google Shopping");link(pr,"https://www.buscape.com.br/search?q="+q,"Buscapé");link(pr,"https://www.zoom.com.br/search?q="+q,"Zoom")}
+ $("foto").href=busca(termo+" aberto")+"&tbm=isch";
+ [...$("chips").children].forEach((b,k)=>b.setAttribute("aria-pressed",k===atual));
+ $("mapa").querySelectorAll(".p").forEach(g=>g.classList.toggle("on",+g.dataset.i===atual))}
+function desenhar(){
+ const m=$("mapa");m.textContent="";$("chips").textContent="";$("titulo").textContent="Aberto: "+pc.titulo;
+ el("rect",{x:5,y:5,width:690,height:490,rx:22,fill:"#23272b"},m);
+ [["Traseira (dobradiças)",-14],["Frente ▼",527]].forEach(([t,y])=>el("text",{x:350,y,fill:"var(--fg)","font-size":20,"font-weight":800,"text-anchor":"middle"},m).textContent=t);
+ const placa=pc.pecas.find(p=>p.tipo==="placa"),vent=pc.pecas.find(p=>p.tipo==="ventoinha"),cpu=pc.pecas.find(p=>p.tipo==="cpu");
+ const meio=p=>[p.x+p.w/2,p.y+p.h/2];
+ let cabos=false;
+ const liga=()=>{cabos=true;if(!placa)return;const [bx,by]=meio(placa);pc.pecas.forEach(p=>{if(["bateria","ventoinha","wifi","som","hd","io"].includes(p.tipo)){const [x,y]=meio(p);el("path",{d:`M${x} ${y}V${(y+by)/2}H${bx}V${by}`,fill:"none",stroke:p.tipo==="bateria"?"#d9534f":"#c9a227","stroke-width":4},m)}})};
+ pc.pecas.map((p,i)=>[p,i]).sort((a,b)=>(b[0].tipo==="placa")-(a[0].tipo==="placa")).forEach(([p,i])=>{
+  if(!cabos&&p.tipo!=="placa")liga();
+  const {x,y,w,h,tipo}=p,[cx,cy]=meio(p),r=Math.max(4,Math.min(w,h)/2-6);
+  const g=el("g",{class:"p",tabindex:0,role:"button","aria-label":p.nome},m);g.dataset.i=i;
+  el("rect",{x,y,width:w,height:h,rx:tipo==="som"?20:7,fill:cores[tipo]||"#4a545d"},g);
+  const det=d=>el("path",{d,fill:"none",stroke:"#fff","stroke-opacity":.35,"stroke-width":2},g),circ=n=>el("circle",{cx,cy,r:n,fill:"none",stroke:"#fff","stroke-opacity":.35,"stroke-width":2},g);
+  if(tipo==="ventoinha"){circ(r);circ(r/3);for(let k=0;k<10;k++){const t=k*Math.PI/5;det(`M${cx+r/3*Math.cos(t)} ${cy+r/3*Math.sin(t)}L${cx+r*Math.cos(t+.5)} ${cy+r*Math.sin(t+.5)}`)}}
+  if(tipo==="bateria")det(`M${x+w/3} ${y+6}v${h-12}M${x+2*w/3} ${y+6}v${h-12}`);
+  if(tipo==="ram"||tipo==="ssd")for(let a=x+8;a<x+w-6;a+=10)det(`M${a} ${y+h-3}v-8`);
+  if(tipo==="som")circ(r/2);
+  el("text",{x:cx,y:cy+5},g).textContent=p.nome.split(" (")[0];
+  g.onclick=()=>ver(i);g.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();ver(i)}}});
+ if(vent&&cpu){const [a,b]=meio(vent),[d,e]=meio(cpu);el("path",{d:`M${a} ${b}Q${(a+d)/2} ${b} ${d} ${e}`,fill:"none",stroke:"#c47a3d","stroke-width":9,opacity:.75,"pointer-events":"none"},m)}
+ pc.pecas.forEach((p,i)=>{const b=document.createElement("button");b.textContent=p.nome;b.onclick=()=>ver(i);$("chips").appendChild(b)});
+ ver(0)}
+const limpa=()=>{$("status").textContent="";$("fontes").textContent="";$("titulo").textContent=""};
+$("ant").onclick=()=>ver(atual-1);$("prox").onclick=()=>ver(atual+1);
+$("exemplo").onclick=()=>{pedido++;limpa();pc=dell;c.remove("inicio","pesquisa");desenhar()};
+$("home").onclick=()=>{pedido++;limpa();$("abrir").disabled=false;$("modelo").value="";c.remove("pesquisa");c.add("inicio")};
+$("modelo").onkeydown=e=>{if(e.key==="Enter"&&!$("abrir").disabled)$("abrir").click()};
+$("abrir").onclick=async()=>{
+ const m=$("modelo").value.trim();if(!m)return;const meu=++pedido;
+ limpa();c.remove("inicio");c.add("pesquisa");$("titulo").textContent=m;
+ const links=()=>{link($("fontes"),busca(m+" manual de serviço"),"Procurar o manual de serviço");link($("fontes"),busca(m+" aberto por dentro")+"&tbm=isch","Ver fotos reais")};
+ const sample=window.claude&&await claude.use("sample");
+ if(meu!==pedido)return;
+ if(!sample){$("status").textContent="O desenho automático não está disponível aqui. Use os links abaixo.";links();return}
+ $("abrir").disabled=true;$("status").textContent="Pesquisando o modelo… pode levar um minuto.";
+ try{
+  const r=await sample('Pesquise o interior (manual de serviço ou desmontagem) do computador: "'+m+'". Use exatamente esse modelo, sem trocar por outro parecido. Se vier só a marca ou linha, escolha um modelo popular e diga isso no aviso. Responda somente com JSON: {"encontrado":true,"modelo":"nome completo do modelo desenhado","aviso":"frase curta sobre o que foi confirmado","pecas":[{"tipo":"placa, cpu, bateria, ventoinha, dissipador, ram, ssd, wifi, som, hd, io ou outro","nome":"curto","x":0,"y":0,"w":0,"h":0,"serve":"","encaixe":"","passos":["3 passos curtos para tirar, consertar e recolocar, com segurança"]}]}. No máximo 11 peças. Tela 700 por 500, vista por baixo, dobradiças em cima (desktop: interior do gabinete). Só a placa fica sob outras peças. Português. Se não achar o modelo ou não for computador, encontrado false e explique no aviso.',{webSearch:true,cache:false});
+  if(meu!==pedido)return;
+  const d=JSON.parse(r.text.slice(r.text.indexOf("{"),r.text.lastIndexOf("}")+1));
+  const n=(v,max)=>Math.max(0,Math.min(max,Number(v)||0));
+  if(d.encontrado&&d.pecas&&d.pecas.length){
+   pc={titulo:String(d.modelo||m),pecas:d.pecas.slice(0,11).map(p=>{const x=n(p.x,660),y=n(p.y,470);return{...p,nome:String(p.nome),passos:Array.isArray(p.passos)?p.passos:[],x,y,w:Math.max(40,n(p.w,700-x)),h:Math.max(30,n(p.h,500-y))}})};
+   c.remove("pesquisa");desenhar()}
+  $("status").textContent=d.aviso||"Modelo não encontrado.";links();
+  (r.sources||[]).slice(0,3).forEach(f=>{if(/^https:/.test(f.url))link($("fontes"),f.url,f.title||f.url)});
+ }catch(e){if(meu!==pedido)return;$("status").textContent="Não consegui montar o desenho. Tente de novo ou veja o exemplo Dell na tela inicial.";links()}
+ $("abrir").disabled=false};
+(async()=>{
+ const sample=window.claude&&await claude.use("sample");if(!sample)return;$("ia").hidden=false;
+ const hist=[];
+ $("enviar").onclick=async()=>{
+  const t=$("q").value.trim();if(!t)return;
+  const fala=s=>{const p=document.createElement("p");p.textContent=s;$("conversa").appendChild(p);return p};
+  $("enviar").disabled=true;fala("Você: "+t);const r=fala("Pensando…");
+  const regras="Você ajuda com problemas de computadores. Modelo na tela: "+pc.titulo+". Responda em português simples, curto, sem Markdown. Comece sem abrir o aparelho. Antes de passo interno, mande desligar, tirar da tomada e desconectar a bateria. Bateria estufada, queimado, líquido ou placa-mãe: procurar técnico.";
+  try{const res=await sample([...hist.slice(-6),{role:"user",content:regras+"\n\nProblema: "+t}],{cache:false,onText:({text})=>r.textContent="Assistente: "+text});
+   r.textContent="Assistente: "+res.text;hist.push({role:"user",content:t},{role:"assistant",content:res.text});$("q").value=""}
+  catch(e){r.textContent="Não consegui responder agora. Tente novamente mais tarde."}
+  $("enviar").disabled=false};
+})();
+</script>
+</body>
+</html>
